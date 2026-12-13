@@ -30,3 +30,4 @@ _Nothing recorded yet._
 | TU-T7 | 2026-12-13 | feature | open | Play release under MindAttic works as one: wire its stories together and prove the feature's acceptance end to end | — |
 | TU-T8 | 2026-12-13 | fix | closed | Launcher Play description claimed it only goes online for features you turn on; it now names the automatic daily sound-update check from mindattic.com | 86562bb |
 | TU-T9 | 2026-12-13 | fix | closed | Sound update channel and site gallery move to mindattic.com/trekui/sfx/ and /trekui/gfx/ (the old gungreeneyes path 404s); manifest republished; v51 | 17a7661, v51; release 49171505531 green, 11 devices 30/30; sfx manifest + 38 files and gfx index 200 at mindattic.com/trekui/ |
+| TU-T10 | 2026-12-13 | fix | closed | Full read of every source file before the production build; fix every real bug found (group notification reply sends SMS to last sender only, and the rest) | — |
