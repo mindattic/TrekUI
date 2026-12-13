@@ -331,6 +331,7 @@ internal class MainActivity : Activity(), AppRepo.Listener {
     }
 
     override fun onDestroy() {
+        openDialog?.let { if (it.isShowing) it.dismiss() } // no leaked window if the home is destroyed
         repo.removeListener(this)
         mainHandler.removeCallbacksAndMessages(null)
         val callback = backCallback
@@ -570,6 +571,7 @@ internal class MainActivity : Activity(), AppRepo.Listener {
         newDrawer.visibility = View.GONE
         markForTests(newDrawer, R.id.drawer_view, "drawer_view")
         newRoot.addView(newDrawer, matchParent())
+        shade?.stopUpdates() // the old shade's torch callback would otherwise stay registered
         val newShade = ShadeView(this)
         shade = newShade
         newShade.visibility = View.GONE
@@ -2091,6 +2093,7 @@ internal class MainActivity : Activity(), AppRepo.Listener {
             val users = repo.users()
             if (!app.mainProfile && Build.VERSION.SDK_INT >= 28 && users.isQuietModeEnabled(app.user)) {
                 users.requestQuietModeEnabled(false, app.user ?: android.os.Process.myUserHandle())
+                commLaunchAt = 0L // nothing opened, so no channel-close on return
                 return
             }
             var bounds: Rect? = null

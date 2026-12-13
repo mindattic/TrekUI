@@ -41,12 +41,14 @@ class BlockedActivity : BaseScreen() {
     }
 
     private fun reload() {
-        load({ Blocking.entries(this) }) { entries ->
+        // systemAvailable is a provider call, so it is asked off the main thread with the entries
+        load({ Pair(Blocking.entries(this), Blocking.systemAvailable(this)) }) { loaded ->
             val l = list
-            if (entries == null || l == null) return@load
+            if (loaded == null || l == null) return@load
+            val (entries, systemAvailable) = loaded
             l.removeAllViews()
             // Android 6.0 keeps every entry in the app's own list, so it needs no SMS role to block
-            if (!Blocking.localOnly() && !Blocking.systemAvailable(this)) {
+            if (!Blocking.localOnly() && !systemAvailable) {
                 val note = MessagesLook.text(this, getString(R.string.block_needs_default), 15f, MessagesLook.alert())
                 note.setPadding(0, 0, 0, MessagesLook.dp(this, MessagesLook.M))
                 l.addView(note)

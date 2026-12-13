@@ -96,10 +96,11 @@ internal object Pictograms {
         arrayOf("wifi", "wifi", "wlan", "network", "speedtest", "fing", "router", "hotspot", "internet"),
         arrayOf("bluetooth", "bluetooth", "buds", "earbuds", "pairing", "galaxybuds", "wearable", "pixelbuds"),
         arrayOf("battery", "battery", "accubattery", "power", "charger", "ampere"),
-        arrayOf("flashlight", "flashlight", "torch", "light"),
         arrayOf("key", "password", "passwords", "bitwarden", "lastpass", "1password", "keepass", "dashlane", "authenticator", "authy", "otp", "2fa", "keys", "keychain"),
         arrayOf("shield", "security", "antivirus", "malwarebytes", "norton", "avast", "mcafee", "kaspersky", "protonvpn", "nordvpn", "expressvpn", "surfshark", "firewall", "privacy", "adblock", "adguard", "blokada"),
         arrayOf("bulb", "hue", "lifx", "govee", "nanoleaf", "lights", "lighting", "lamp", "wiz", "tuya", "smartlife", "ideas"),
+        // after the bulb row: "light" would otherwise claim smart-lighting apps (com.philips.lighting)
+        arrayOf("flashlight", "flashlight", "torch", "light"),
         arrayOf("thermostat", "nest", "ecobee", "thermostat", "honeywell", "climate", "hvac", "temperature", "thermometer"),
         arrayOf("home", "googlehome", "chromecast.app", "smarthome", "homeassistant", "ring", "arlo", "wyze", "alarmcom", "simplisafe"),
         arrayOf("trash", "cleaner", "clean", "ccleaner", "cleanmaster", "junk", "recycle", "recyclebin", "trash"),

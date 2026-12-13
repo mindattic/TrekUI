@@ -151,11 +151,17 @@ internal object PhoneSounds {
             c.resources.openRawResource(rawId).use { input -> FileOutputStream(src).use { os -> copy(input, os) } }
         }
         val sr = IntArray(1)
-        val x = SoundImporter.decode(c, SoundImporter.Item(res, null, src), sr)
-        val y = arrange(x, sr[0], t)
         val wav = File(c.cacheDir, "phone_out.wav")
-        SoundImporter.writeWav(wav, y, sr[0])
-        if (temp) src.delete()
+        try {
+            val x = SoundImporter.decode(c, SoundImporter.Item(res, null, src), sr)
+            val y = arrange(x, sr[0], t)
+            SoundImporter.writeWav(wav, y, sr[0])
+        } catch (e: Exception) {
+            wav.delete() // no half-made temp files left in the cache
+            throw e
+        } finally {
+            if (temp) src.delete()
+        }
 
         val title = titleFor(c, res)
         val cr = c.contentResolver
@@ -171,11 +177,17 @@ internal object PhoneSounds {
         cv.put(MediaStore.Audio.Media.IS_MUSIC, 0)
         cv.put(MediaStore.MediaColumns.IS_PENDING, 1)
         val u = cr.insert(coll, cv) ?: throw IOException("could not create the sound file")
-        FileInputStream(wav).use { input ->
-            cr.openOutputStream(u).use { os ->
-                if (os == null) throw IOException("could not write the sound file")
-                copy(input, os)
+        try {
+            FileInputStream(wav).use { input ->
+                cr.openOutputStream(u).use { os ->
+                    if (os == null) throw IOException("could not write the sound file")
+                    copy(input, os)
+                }
             }
+        } catch (e: IOException) {
+            cr.delete(u, null, null) // no half-written pending row left in Ringtones / Notifications / Alarms
+            wav.delete()
+            throw e
         }
         wav.delete()
         cv.clear()

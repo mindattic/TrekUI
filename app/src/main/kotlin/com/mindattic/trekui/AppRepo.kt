@@ -50,17 +50,27 @@ internal class AppRepo private constructor(c: Context) {
 
     init {
         la.registerCallback(object : LauncherApps.Callback() {
-            override fun onPackageRemoved(packageName: String?, user: UserHandle?) = scheduleReload()
+            // an icon pack's cached resources and parse go stale when that package comes, goes or updates
+            override fun onPackageRemoved(packageName: String?, user: UserHandle?) = changed(packageName)
 
-            override fun onPackageAdded(packageName: String?, user: UserHandle?) = scheduleReload()
+            override fun onPackageAdded(packageName: String?, user: UserHandle?) = changed(packageName)
 
-            override fun onPackageChanged(packageName: String?, user: UserHandle?) = scheduleReload()
+            override fun onPackageChanged(packageName: String?, user: UserHandle?) = changed(packageName)
 
-            override fun onPackagesAvailable(packageNames: Array<out String>?, user: UserHandle?, replacing: Boolean) =
+            override fun onPackagesAvailable(packageNames: Array<out String>?, user: UserHandle?, replacing: Boolean) {
+                packageNames?.forEach { IconPacks.forget(it) }
                 scheduleReload()
+            }
 
-            override fun onPackagesUnavailable(packageNames: Array<out String>?, user: UserHandle?, replacing: Boolean) =
+            override fun onPackagesUnavailable(packageNames: Array<out String>?, user: UserHandle?, replacing: Boolean) {
+                packageNames?.forEach { IconPacks.forget(it) }
                 scheduleReload()
+            }
+
+            private fun changed(packageName: String?) {
+                IconPacks.forget(packageName)
+                scheduleReload()
+            }
         }, main)
     }
 

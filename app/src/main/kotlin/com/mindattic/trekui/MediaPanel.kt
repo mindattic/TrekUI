@@ -73,6 +73,8 @@ internal class MediaPanel(a: MainActivity, accent: Int) : Panel(a, accent) {
             override fun onMetadataChanged(m: MediaMetadata?) = render()
 
             override fun onSessionDestroyed() {
+                // a browser link to the dead session must drop too, or attach() sees it up and never reconnects
+                if (controllerFromLink) disconnectLink()
                 setController(null, false)
                 if (resumed) attach()
             }

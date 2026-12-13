@@ -9,8 +9,8 @@ import android.os.Build
 import com.mindattic.trekui.messages.data.javaTrim
 
 /**
- * Notification actions: REPLY (inline RemoteInput text sent as SMS from the conversation's SIM, then the
- * conversation is marked read) and MARK READ.
+ * Notification actions: REPLY (inline RemoteInput text sent from the conversation's SIM, as SMS to one
+ * person or as one MMS to a group, then the conversation is marked read) and MARK READ.
  */
 class NotificationActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -24,7 +24,14 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 val body = text.toString()
                 Background.run(goAsync()) {
                     val sub = MessagesSettings.subFor(app, thread.toString())
-                    SmsSender.send(app, address, body, sub)
+                    // a group conversation is answered as one MMS to everyone, as ThreadActivity sends it;
+                    // [address] is only the last sender
+                    val group = if (thread > 0) MessageStore.recipients(app, thread) else emptyList()
+                    if (group.size > 1) {
+                        MmsSender.send(app, group, body, null, sub)
+                    } else {
+                        SmsSender.send(app, address, body, sub)
+                    }
                     MessageStore.markRead(app, thread)
                     Notifier.cancel(app, thread)
                 }

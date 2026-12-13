@@ -153,26 +153,39 @@ internal object LayoutSnapshots {
      */
     @JvmStatic
     fun snapshot(c: Context, reason: String) {
-        val app = c.applicationContext
-        val doc = LayoutArchive.capture(app)
-        IO.execute { write(app, doc, reason, System.currentTimeMillis()) }
+        snapshot(c, reason, null)
     }
 
-    /** Writes one snapshot unless it matches the newest; then rotates. Snapshot thread. */
-    private fun write(c: Context, doc: JSONObject, reason: String, time: Long) {
+    /**
+     * Like [snapshot], then calls [done] on the snapshot thread with true if a new snapshot was written
+     * (false when it matched the newest, or could not be written).
+     */
+    @JvmStatic
+    fun snapshot(c: Context, reason: String, done: ((Boolean) -> Unit)?) {
+        val app = c.applicationContext
+        val doc = LayoutArchive.capture(app)
+        IO.execute {
+            val wrote = write(app, doc, reason, System.currentTimeMillis())
+            done?.invoke(wrote)
+        }
+    }
+
+    /** Writes one snapshot unless it matches the newest; then rotates. Snapshot thread. True if written. */
+    private fun write(c: Context, doc: JSONObject, reason: String, time: Long): Boolean {
         val d = dir(c)
-        if (!d.isDirectory && !d.mkdirs()) return
+        if (!d.isDirectory && !d.mkdirs()) return false
         val existing = list(c)
-        if (existing.isNotEmpty() && sameLayout(doc, readDoc(existing[0].file))) return
+        if (existing.isNotEmpty() && sameLayout(doc, readDoc(existing[0].file))) return false
         val out = File(d, fileName(time, reason))
         try {
             FileOutputStream(out).use { os -> os.write(doc.toString().toByteArray(Charsets.UTF_8)) }
         } catch (e: IOException) {
             out.delete()
-            return
+            return false
         }
         val names = d.list()?.filter { parse(File(d, it)) != null } ?: emptyList()
         for (n in rotation(names, KEEP)) File(d, n).delete()
+        return true
     }
 
     /** The snapshots on disk, newest first. Only lists the folder (no file is opened). */

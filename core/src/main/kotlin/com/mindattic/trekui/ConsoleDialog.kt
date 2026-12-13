@@ -196,7 +196,11 @@ object ConsoleDialog {
         val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         lp.bottomMargin = Ui.dp(c, Ui.M.toFloat())
         b.body.addView(e, lp)
+        var done = false
         val ok = Runnable {
+            // a hardware Enter reports the editor action on key down and again on key up
+            if (done) return@Runnable
+            done = true
             b.dialog.dismiss()
             cb.text(e.text.toString().trim())
         }

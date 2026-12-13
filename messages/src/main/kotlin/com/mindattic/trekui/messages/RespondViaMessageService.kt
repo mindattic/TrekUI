@@ -25,8 +25,11 @@ class RespondViaMessageService : Service() {
             return START_NOT_STICKY
         }
         Background.run {
-            for (a in to) SmsSender.send(applicationContext, a, text, -1)
-            stopSelf(startId)
+            try {
+                for (a in to) SmsSender.send(applicationContext, a, text, -1)
+            } finally {
+                stopSelf(startId)
+            }
         }
         return START_NOT_STICKY
     }

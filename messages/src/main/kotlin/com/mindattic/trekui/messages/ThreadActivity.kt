@@ -122,6 +122,12 @@ class ThreadActivity : BaseScreen() {
         reload()
     }
 
+    override fun onDestroy() {
+        // pictures picked but never sent would otherwise stay in the cache for good
+        if (isFinishing) attachments.forEach { it.delete() }
+        super.onDestroy()
+    }
+
     override fun onPause() {
         super.onPause()
         resumed = false
@@ -384,6 +390,7 @@ class ThreadActivity : BaseScreen() {
         if (typed.isEmpty()) return
         recipients = typed
         threadId = -1
+        draftLoaded = false // the draft saved for these recipients is restored by the reload
         rebuild()
         reload()
     }
@@ -447,14 +454,27 @@ class ThreadActivity : BaseScreen() {
         field.setText("")
         Background.run {
             MessagesSettings.drafts(this).clear(to)
-            val sent = if (images.isEmpty() && to.size == 1) {
+            val result = if (images.isEmpty() && to.size == 1) {
                 SmsSender.send(this, to[0], text, sub)
-                true
+                MmsSender.Result.SENT
             } else {
-                MmsSender.send(this, to, text, images, sub)
+                MmsSender.sendResult(this, to, text, images, sub)
             }
             main.post {
-                if (!sent) toast(getString(R.string.error_send))
+                if (result != MmsSender.Result.SENT) toast(getString(R.string.error_send))
+                if (result == MmsSender.Result.NOT_STORED) {
+                    // nothing was stored: give the text and pictures back rather than lose them
+                    if (isDestroyed) {
+                        images.forEach { it.delete() }
+                    } else {
+                        if (text.isNotEmpty() && field.text.isEmpty()) field.setText(text)
+                        val back = images.filter { it.exists() && it !in attachments }
+                        if (back.isNotEmpty()) {
+                            attachments.addAll(0, back)
+                            rebuild()
+                        }
+                    }
+                }
                 reload()
             }
         }
@@ -500,7 +520,9 @@ class ThreadActivity : BaseScreen() {
     }
 
     private fun messageMenu(m: MessageItem) {
-        val resend = m.state == MessageItem.State.FAILED && !m.mms && m.images.isEmpty()
+        // a failed SMS is resent as SMS; a failed MMS (text and pictures) as MMS to the whole conversation
+        val resend = m.state == MessageItem.State.FAILED && (m.mms || m.images.isEmpty())
+        val who = ArrayList(recipients)
         val items = buildList {
             add(getString(R.string.menu_copy))
             add(getString(R.string.menu_delete))
@@ -515,10 +537,26 @@ class ThreadActivity : BaseScreen() {
                     MessageStore.deleteMessage(this, m)
                     main.post { reload() }
                 }
-                which == 2 && resend -> Background.run {
+                which == 2 && resend && !m.mms -> Background.run {
                     MessageStore.deleteMessage(this, m)
                     SmsSender.send(this, m.address, m.body, m.subId)
                     main.post { reload() }
+                }
+                which == 2 && resend -> Background.run {
+                    // copy the stored pictures out first: deleting the message deletes its parts
+                    val files = m.images.mapNotNull { Images.importForSending(this, Uri.parse(it)) }
+                    if (files.size != m.images.size || who.isEmpty()) {
+                        files.forEach { it.delete() }
+                        main.post { toast(getString(R.string.error_send)) }
+                        return@run
+                    }
+                    MessageStore.deleteMessage(this, m)
+                    val result = MmsSender.sendResult(this, who, m.body, files, m.subId)
+                    if (result == MmsSender.Result.NOT_STORED) files.forEach { it.delete() }
+                    main.post {
+                        if (result != MmsSender.Result.SENT) toast(getString(R.string.error_send))
+                        reload()
+                    }
                 }
             }
         }

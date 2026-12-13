@@ -110,17 +110,13 @@ internal object LayoutBackupUi {
     /** Snapshots the layout now (SNAPSHOT NOW). */
     @JvmStatic
     fun snapshotNow(a: Activity, changed: Runnable) {
-        LayoutSnapshots.snapshot(a, LayoutSnapshots.R_MANUAL)
         Sfx.play(a, Sfx.CONFIRM)
-        toast(a, a.getString(R.string.toast_layout_snapshot))
-        // the list refreshes once the write is done
-        WORK.execute {
-            try {
-                Thread.sleep(300)
-            } catch (ignored: InterruptedException) {
-                Thread.currentThread().interrupt()
+        // the toast says what happened and the list refreshes once the write is done
+        LayoutSnapshots.snapshot(a, LayoutSnapshots.R_MANUAL) { wrote ->
+            ui(a) {
+                toast(a, a.getString(if (wrote) R.string.toast_layout_snapshot else R.string.toast_layout_snapshot_same))
+                changed.run()
             }
-            ui(a, changed)
         }
     }
 

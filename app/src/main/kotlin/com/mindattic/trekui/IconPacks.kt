@@ -223,6 +223,15 @@ internal object IconPacks {
 
     /** Forgets cached packs (a pack was updated, or the choice changed). */
     @JvmStatic
+    /** Forgets what is cached for [pkg] (installed, updated or removed), so a pack is read afresh. */
+    fun forget(pkg: String?) {
+        if (pkg == null) return
+        synchronized(this) {
+            parsed.remove(pkg)
+            resources.remove(pkg)
+        }
+    }
+
     fun clearCache() {
         synchronized(this) {
             parsed.clear()
@@ -259,6 +268,10 @@ internal object IconPacks {
                 xp = XmlPullParserFactory.newInstance().newPullParser()
                 xp.setInput(input, null)
             } catch (noAsset: Exception) {
+                try {
+                    input?.close() // opened, then the parser failed: don't leak the asset stream
+                } catch (ignored: Exception) {
+                }
                 input = null
                 val id = res.getIdentifier(name, "xml", pkg)
                 if (id != 0) xp = res.getXml(id)

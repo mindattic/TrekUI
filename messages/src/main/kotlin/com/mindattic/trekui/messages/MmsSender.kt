@@ -24,29 +24,48 @@ internal object MmsSender {
     const val EXTRA_SUB = "sub"
     const val EXTRA_FROM = "from"
 
+    /** How a [sendResult] ended. */
+    enum class Result {
+        /** Handed to the MMS service; the image files are deleted. */
+        SENT,
+
+        /** Nothing was stored or sent (nothing to send, or the PDU could not be written); the image files are kept. */
+        NOT_STORED,
+
+        /** Stored as a FAILED message the user can resend; the image files are deleted. */
+        FAILED,
+    }
+
     /**
-     * Sends [text] and the JPEG [images] (cache files, deleted afterwards) to every recipient
-     * in one MMS (a group message when there are several).
+     * Sends [text] and the JPEG [images] (cache files) to every recipient in one MMS (a group
+     * message when there are several).
      *
      * @return true if the message was handed to the MMS service
      */
-    fun send(c: Context, recipients: List<String>, text: String?, images: List<File>?, subId: Int): Boolean {
+    fun send(c: Context, recipients: List<String>, text: String?, images: List<File>?, subId: Int): Boolean =
+        sendResult(c, recipients, text, images, subId) == Result.SENT
+
+    /**
+     * Like [send], telling apart a message that was never stored (its [images] are kept, so the caller
+     * can give them back) from one stored as FAILED (resendable from the conversation).
+     */
+    fun sendResult(c: Context, recipients: List<String>, text: String?, images: List<File>?, subId: Int): Result {
         val body = text ?: ""
         val textBytes = body.toByteArray(Charsets.UTF_8).size
         val count = images?.size ?: 0
         val jpegs = ArrayList<ByteArray>()
         if (images != null && count > 0) {
             val budget = maxOf(24 * 1024, (Images.MMS_BUDGET_BYTES - Images.MMS_OVERHEAD_BYTES - textBytes) / count)
-            for (f in images) {
-                Images.jpegWithin(f, budget)?.let(jpegs::add)
-                f.delete()
-            }
+            for (f in images) Images.jpegWithin(f, budget)?.let(jpegs::add)
         }
+        // every image unreadable and no text: an empty MMS would go out
+        if (jpegs.isEmpty() && body.isBlank()) return Result.NOT_STORED
         val now = System.currentTimeMillis()
         val pdu = MmsBuilder.sendRequest(recipients, body, jpegs, "T" + java.lang.Long.toHexString(now), now / 1000L)
         val bytes = PduCodec.encode(pdu)
         val name = "send-$now.pdu"
-        if (!write(MmsFileProvider.file(c, name), bytes)) return false
+        if (!write(MmsFileProvider.file(c, name), bytes)) return Result.NOT_STORED
+        images?.forEach { it.delete() } // their bytes are in the PDU now
 
         val thread = MessageStore.threadFor(c, recipients)
         val row = MmsStore.insertOutgoing(c, pdu, thread, subId)
@@ -56,11 +75,11 @@ internal object MmsSender {
         val pi = PendingIntent.getBroadcast(c, now.toInt(), result, mutableFlags())
         return try {
             Sims.manager(c, subId).sendMultimediaMessage(c, MmsFileProvider.uriFor(c, name), null, null, pi)
-            true
+            Result.SENT
         } catch (e: RuntimeException) {
             MmsStore.setBox(c, row, Telephony.Mms.MESSAGE_BOX_FAILED, null)
             MmsFileProvider.file(c, name).delete()
-            false
+            Result.FAILED
         }
     }
 

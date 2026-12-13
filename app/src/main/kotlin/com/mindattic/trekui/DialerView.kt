@@ -112,6 +112,9 @@ internal class DialerView(act: MainActivity) : FrameLayout(act) {
     private var loadingContacts = false
     private var loadingRecents = false
 
+    /** Callbacks waiting on the contacts load now running. */
+    private val contactsWaiting = ArrayList<() -> Unit>()
+
     init {
         setBackgroundColor(Ui.alpha(Skin.bg(), 0.97f))
         isClickable = true
@@ -180,11 +183,13 @@ internal class DialerView(act: MainActivity) : FrameLayout(act) {
         recents = null
         loadGeneration++
         loadingContacts = false
+        contactsWaiting.clear()
         loadingRecents = false
     }
 
     /** Loads contacts in the background (once at a time), then runs [then] if still current and attached. */
     private fun loadContactsAsync(then: () -> Unit) {
+        contactsWaiting.add(then) // a second caller (keypad, then the CONTACTS tab) is served by the same load
         if (loadingContacts) return
         loadingContacts = true
         val gen = loadGeneration
@@ -195,9 +200,11 @@ internal class DialerView(act: MainActivity) : FrameLayout(act) {
             post {
                 if (gen != loadGeneration) return@post
                 loadingContacts = false
+                val waiting = ArrayList(contactsWaiting)
+                contactsWaiting.clear()
                 if (!isAttachedToWindow) return@post
                 contacts = list
-                then()
+                for (w in waiting) w()
             }
         }
     }

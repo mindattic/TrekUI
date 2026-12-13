@@ -157,6 +157,9 @@ class SettingsActivity : Activity() {
     /** Preference changed: tell the home screen to rebuild on resume, and rebuild this list. */
     private fun changed() {
         prefs.bump()
+        // interface, lettering, sound set or a whole applied layout may have changed: companions follow at once
+        SuiteProvider.notifyChanged(this, SuiteContract.PATH_THEME)
+        SuiteProvider.notifyChanged(this, SuiteContract.PATH_LOCKSCREEN)
         rebuild()
     }
 
@@ -1695,6 +1698,7 @@ class SettingsActivity : Activity() {
             ConsoleDialog.options(this, getString(R.string.sound_set_title), setNames) { which ->
                 Sfx.setSoundSet(this, Sfx.SET_KEYS[which])
                 Sfx.playEvent(this, Sfx.E_CONFIRM, true)
+                SuiteProvider.notifyChanged(this, SuiteContract.PATH_THEME) // the sound set is part of the shared theme
                 rebuild()
             }
         }
@@ -2324,13 +2328,13 @@ class SettingsActivity : Activity() {
         progress.setCancelable(false)
         background("sound-import") {
             val report = importSounds(requestCode, uris)
+            Sfx.reload(applicationContext) // the imported sounds play even if CONFIG closed meanwhile
             runOnUiIfAlive {
                 try {
                     progress.dismiss()
                 } catch (ignored: RuntimeException) {
                     // window already gone
                 }
-                Sfx.reload(this)
                 showReport(report)
                 rebuild()
             }

@@ -2,8 +2,11 @@ package com.mindattic.trekui.messages
 
 import android.Manifest
 import android.content.Context
+import android.database.ContentObserver
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.provider.ContactsContract
 import com.mindattic.trekui.messages.data.PhoneNumbers
 import java.util.concurrent.ConcurrentHashMap
@@ -28,14 +31,29 @@ internal object Contacts {
         CACHE.clear()
     }
 
+    /**
+     * Clears the cache whenever the contacts change, so a contact added or renamed while the app runs
+     * shows its new name. Called once from [MessagesApp].
+     */
+    fun watch(c: Context) {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) = clear()
+        }
+        try {
+            c.contentResolver.registerContentObserver(ContactsContract.Contacts.CONTENT_URI, true, observer)
+        } catch (ignored: RuntimeException) {
+            // no contacts provider (or not allowed): names stay cached for the process
+        }
+    }
+
     private fun lookup(c: Context, address: String?): String? {
         val key = PhoneNumbers.key(address)
         if (key.isEmpty()) return null
         CACHE[key]?.let { return it.ifEmpty { null } }
         var found: String? = null
-        if (c.checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED &&
-            PhoneNumbers.isPhoneLike(PhoneNumbers.normalize(address))
-        ) {
+        // without the permission, don't remember the miss: the name must appear once it is granted
+        if (c.checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return null
+        if (PhoneNumbers.isPhoneLike(PhoneNumbers.normalize(address))) {
             val uri = Uri.withAppendedPath(
                 ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
                 Uri.encode(PhoneNumbers.normalize(address)),

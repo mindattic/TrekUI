@@ -155,6 +155,7 @@
     <string name="toast_layout_export_failed">EXPORT FAILED</string>
     <string name="toast_layout_applied">LAYOUT APPLIED</string>
     <string name="toast_layout_snapshot">SNAPSHOT SAVED</string>
+    <string name="toast_layout_snapshot_same">LAYOUT UNCHANGED SINCE THE LAST SNAPSHOT</string>
     <!-- LCA-T22: icon packs, CHANGE ICON picker, auto pictograms -->
     <string name="icon_change">CHANGE ICON</string>
     <string name="icon_pick_title">ICON • %1$s</string>

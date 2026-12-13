@@ -1,6 +1,7 @@
 package com.mindattic.trekui.messages
 
 import android.content.BroadcastReceiver
+import android.util.Log
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -19,7 +20,14 @@ internal object Background {
 
     /** Runs [work] in the background. */
     fun run(work: () -> Unit) {
-        IO.execute(work)
+        IO.execute {
+            try {
+                work()
+            } catch (e: RuntimeException) {
+                // an uncaught throw here would kill the whole app (e.g. the SMS role lost mid-send)
+                Log.w("Background", "background work failed", e)
+            }
+        }
     }
 
     /** Runs a receiver's [work] on the receivers' thread and finishes [pending] afterwards. */

@@ -210,7 +210,7 @@ class BootSequence(c: Context, private val pal: Palette, header: String, private
             cv.drawText(lines[i], x0, ly + i * dp(30f), tp)
             tp.textAlign = Paint.Align.RIGHT
             tp.color = withAlpha(if (ok) pal.c(2) else pal.c(4), Math.round(a * lf))
-            cv.drawText(if (ok) OK[faction] else "â€¦", right, ly + i * dp(30f), tp)
+            cv.drawText(if (ok) OK[faction] else "\u2026", right, ly + i * dp(30f), tp)
         }
 
         // progress strip

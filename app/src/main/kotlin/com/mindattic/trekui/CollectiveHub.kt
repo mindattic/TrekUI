@@ -191,6 +191,16 @@ class CollectiveHub(c: Context, p: Palette, onHubLong: View.OnLongClickListener?
         a.start()
     }
 
+    /** A rebuild detaches the hub mid-animation: stop the animator and settle where it was heading. */
+    override fun onDetachedFromWindow() {
+        anim?.let {
+            it.cancel()
+            anim = null
+            progress = if (Companion.open) 1f else 0f
+        }
+        super.onDetachedFromWindow()
+    }
+
     /** Dim the network while an info panel is open over it. */
     override fun setDim(v: Float) {
         dimLevel = v

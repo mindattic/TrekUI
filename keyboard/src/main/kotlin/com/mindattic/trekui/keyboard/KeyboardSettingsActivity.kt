@@ -26,6 +26,7 @@ import androidx.core.view.WindowInsetsCompat
 import com.mindattic.trekui.KeyboardLook
 import com.mindattic.trekui.TrekPrefs
 import com.mindattic.trekui.keyboard.logic.Language
+import com.mindattic.trekui.ScreenMetrics
 
 /**
  * TrekUI Keyboard's setup and settings screen, drawn in the active interface's console frame like the
@@ -125,7 +126,8 @@ class KeyboardSettingsActivity : Activity() {
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or
                     WindowInsetsCompat.Type.ime(),
             )
-            val side = KeyboardLook.dp(this, 8f)
+            val m = ScreenMetrics.of(this) // wide windows (tablets, unfolded) get the shared margin, as Messages does
+            val side = if (m.isTwoPane) m.marginPx() else KeyboardLook.dp(this, 8f)
             root.setPadding(bars.left + side, bars.top + KeyboardLook.dp(this, 4f), bars.right + side,
                 bars.bottom + KeyboardLook.dp(this, 6f))
             raw

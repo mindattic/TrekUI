@@ -11,5 +11,6 @@ class MessagesApp : Application() {
         super.onCreate()
         MessagesTheme.applyCached(this)
         Notifier.ensureChannels(this)
+        Contacts.watch(this)
     }
 }

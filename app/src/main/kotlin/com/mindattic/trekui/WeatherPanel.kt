@@ -41,6 +41,9 @@ internal class WeatherPanel(a: MainActivity, accent: Int) : Panel(a, accent) {
     private val p: Prefs = Prefs.get(a)
     private val metrics: ScreenMetrics = ScreenMetrics.of(a)
     private var busy = false
+
+    /** True while [refresh] is inside [locate], so a synchronous fix cannot relocate again. */
+    private var relocating = false
     private var lastAttempt = 0L
 
     /** False once the activity is finishing or destroyed: late background results are dropped. */
@@ -334,9 +337,17 @@ internal class WeatherPanel(a: MainActivity, accent: Int) : Panel(a, accent) {
         }
         if (force && now - lastAttempt < MANUAL_DEBOUNCE_MS && age < MAX_AGE && !unitsChanged) return
         lastAttempt = now
-        if (mode == Prefs.WX_DEVICE && hasLocationPerm() && age > MAX_AGE * 4) {
-            // Re-acquire position occasionally (cheap: last-known first).
-            locate()
+        if (mode == Prefs.WX_DEVICE && hasLocationPerm() && age > MAX_AGE * 4 && !relocating) {
+            // Re-acquire position occasionally (cheap: last-known first). A fix found at once is named
+            // and refreshed right here (without a geocoder, synchronously), so guard against re-entry
+            // and let that nested refresh be the one fetch.
+            relocating = true
+            try {
+                locate()
+            } finally {
+                relocating = false
+            }
+            if (busy) return
         }
         busy = true
         val manual = force

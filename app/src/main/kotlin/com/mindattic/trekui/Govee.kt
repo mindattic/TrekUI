@@ -280,6 +280,8 @@ internal object Govee {
                     try {
                         on = lanPower(d.ip, force)
                         ok = true
+                    } catch (e: RuntimeException) {
+                        err = message(e)
                     } catch (e: IOException) {
                         err = message(e)
                         // the router may have given it a new address: rescan once and retry
@@ -305,6 +307,8 @@ internal object Govee {
                         ok = true
                     } catch (e: IOException) {
                         err = message(e)
+                    } catch (e: RuntimeException) {
+                        err = message(e) // e.g. a key with a character no HTTP header may carry
                     }
                 }
                 msg = statusLine(d.title(), ok, on, err)

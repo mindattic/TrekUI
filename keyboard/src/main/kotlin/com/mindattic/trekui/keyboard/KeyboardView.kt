@@ -409,8 +409,11 @@ internal class KeyboardView(context: Context, private val listener: Listener) : 
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> down(e, 0)
             MotionEvent.ACTION_POINTER_DOWN -> {
+                // a second finger while the alternates popup is open is ignored: it would take over the
+                // active key and then type the popup's choice instead of its own
+                if (popup != null) return true
                 // rollover: a second finger finishes the first key immediately
-                if (active != null && popup == null) release(true)
+                if (active != null) release(true)
                 down(e, e.actionIndex)
             }
             MotionEvent.ACTION_MOVE -> {

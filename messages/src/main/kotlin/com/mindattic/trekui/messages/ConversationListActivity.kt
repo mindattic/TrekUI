@@ -268,7 +268,7 @@ class ConversationListActivity : BaseScreen() {
 
     /** Search: conversations whose name or number match, then message hits grouped per thread. */
     private fun searchRows(q: String): List<ConversationRowView.Row> {
-        if (conversations.isEmpty()) conversations = MessageStore.conversations(this)
+        conversations = MessageStore.conversations(this) // fresh, so a conversation new since the search began matches
         val lower = q.lowercase(Locale.getDefault())
         val digits = PhoneNumbers.key(q)
         val out = ArrayList<ConversationRowView.Row>()
