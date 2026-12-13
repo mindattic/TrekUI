@@ -2,6 +2,12 @@
 
 This file records the notable changes to TrekUI Launcher. From 6 on, versions are whole numbers (6, 7, 8, ...); `versionCode` is a separate integer that rises every release. Both live in `version.properties`. Versions before 6.2 were earlier private builds; their entries below are summaries.
 
+## 52 (versionCode 52, 2026-12-13)
+
+- Production bug hunt: 38 fixes across the launcher, Messages, Keyboard and core (TU-T10)
+- Ticket view: TU-T9 closed (TU-T9)
+- dist/51: the signed release 51 APKs and AABs for all four apps (upload key 3B:02:BB:81..., version 51, the sound channel at mindattic.com/trekui/sfx/); the Play Console prompt and store listings now point at dist/51 (TU-T9)
+
 ## 51 (versionCode 51, 2026-12-13)
 
 - Hosted files move to mindattic.com/trekui/: the sound update channel checks /trekui/sfx/ and the site gallery reads /trekui/gfx/ (the old /gungreeneyes/trekui/ path now 404s, so release 50 silently kept its built-in sounds); sound manifest republished there (TU-T9)
