@@ -114,7 +114,8 @@ internal object LayoutBackupUi {
         // the toast says what happened and the list refreshes once the write is done
         LayoutSnapshots.snapshot(a, LayoutSnapshots.R_MANUAL) { wrote ->
             ui(a) {
-                toast(a, a.getString(if (wrote) R.string.toast_layout_snapshot else R.string.toast_layout_snapshot_same))
+                val msg = if (wrote) R.string.toast_layout_snapshot else R.string.toast_layout_snapshot_same
+                toast(a, a.getString(msg))
                 changed.run()
             }
         }

@@ -460,25 +460,50 @@ class ThreadActivity : BaseScreen() {
             } else {
                 MmsSender.sendResult(this, to, text, images, sub)
             }
-            main.post {
-                if (result != MmsSender.Result.SENT) toast(getString(R.string.error_send))
-                if (result == MmsSender.Result.NOT_STORED) {
-                    // nothing was stored: give the text and pictures back rather than lose them
-                    if (isDestroyed) {
-                        images.forEach { it.delete() }
-                    } else {
-                        if (text.isNotEmpty() && field.text.isEmpty()) field.setText(text)
-                        val back = images.filter { it.exists() && it !in attachments }
-                        if (back.isNotEmpty()) {
-                            attachments.addAll(0, back)
-                            rebuild()
-                        }
-                    }
-                }
-                reload()
-            }
+            main.post { afterSend(result, field, text, images) }
         }
         if (images.isNotEmpty()) rebuild()
+    }
+
+    /** After a send: says when it failed, gives back what a send that stored nothing would lose, reloads. */
+    private fun afterSend(result: MmsSender.Result, field: EditText, text: String, images: List<File>) {
+        if (result != MmsSender.Result.SENT) toast(getString(R.string.error_send))
+        if (result == MmsSender.Result.NOT_STORED) giveBack(field, text, images)
+        reload()
+    }
+
+    /** A send that stored nothing: puts the text and pictures back in the compose area. */
+    private fun giveBack(field: EditText, text: String, images: List<File>) {
+        if (isDestroyed) {
+            images.forEach { it.delete() }
+            return
+        }
+        if (text.isNotEmpty() && field.text.isEmpty()) field.setText(text)
+        val back = images.filter { it.exists() && it !in attachments }
+        if (back.isNotEmpty()) {
+            attachments.addAll(0, back)
+            rebuild()
+        }
+    }
+
+    /**
+     * Resends a failed MMS to the whole conversation: its stored pictures are copied out first, because
+     * deleting the message deletes its parts. Background thread.
+     */
+    private fun resendMms(m: MessageItem, who: List<String>) {
+        val files = m.images.mapNotNull { Images.importForSending(this, Uri.parse(it)) }
+        if (files.size != m.images.size || who.isEmpty()) {
+            files.forEach { it.delete() }
+            main.post { toast(getString(R.string.error_send)) }
+            return
+        }
+        MessageStore.deleteMessage(this, m)
+        val result = MmsSender.sendResult(this, who, m.body, files, m.subId)
+        if (result == MmsSender.Result.NOT_STORED) files.forEach { it.delete() }
+        main.post {
+            if (result != MmsSender.Result.SENT) toast(getString(R.string.error_send))
+            reload()
+        }
     }
 
     private fun simLabel(): String = Sims.shortLabel(sims, if (subId < 0) Sims.defaultSubId() else subId).ifEmpty { "SIM" }
@@ -542,22 +567,7 @@ class ThreadActivity : BaseScreen() {
                     SmsSender.send(this, m.address, m.body, m.subId)
                     main.post { reload() }
                 }
-                which == 2 && resend -> Background.run {
-                    // copy the stored pictures out first: deleting the message deletes its parts
-                    val files = m.images.mapNotNull { Images.importForSending(this, Uri.parse(it)) }
-                    if (files.size != m.images.size || who.isEmpty()) {
-                        files.forEach { it.delete() }
-                        main.post { toast(getString(R.string.error_send)) }
-                        return@run
-                    }
-                    MessageStore.deleteMessage(this, m)
-                    val result = MmsSender.sendResult(this, who, m.body, files, m.subId)
-                    if (result == MmsSender.Result.NOT_STORED) files.forEach { it.delete() }
-                    main.post {
-                        if (result != MmsSender.Result.SENT) toast(getString(R.string.error_send))
-                        reload()
-                    }
-                }
+                which == 2 && resend -> Background.run { resendMms(m, who) }
             }
         }
     }

@@ -24,9 +24,9 @@ import android.widget.Toast
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.mindattic.trekui.KeyboardLook
+import com.mindattic.trekui.ScreenMetrics
 import com.mindattic.trekui.TrekPrefs
 import com.mindattic.trekui.keyboard.logic.Language
-import com.mindattic.trekui.ScreenMetrics
 
 /**
  * TrekUI Keyboard's setup and settings screen, drawn in the active interface's console frame like the

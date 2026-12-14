@@ -337,7 +337,8 @@ internal class WeatherPanel(a: MainActivity, accent: Int) : Panel(a, accent) {
         }
         if (force && now - lastAttempt < MANUAL_DEBOUNCE_MS && age < MAX_AGE && !unitsChanged) return
         lastAttempt = now
-        if (mode == Prefs.WX_DEVICE && hasLocationPerm() && age > MAX_AGE * 4 && !relocating) {
+        val relocate = mode == Prefs.WX_DEVICE && hasLocationPerm() && age > MAX_AGE * 4
+        if (relocate && !relocating) {
             // Re-acquire position occasionally (cheap: last-known first). A fix found at once is named
             // and refreshed right here (without a geocoder, synchronously), so guard against re-entry
             // and let that nested refresh be the one fetch.

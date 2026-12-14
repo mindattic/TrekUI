@@ -221,8 +221,6 @@ internal object IconPacks {
         r
     }
 
-    /** Forgets cached packs (a pack was updated, or the choice changed). */
-    @JvmStatic
     /** Forgets what is cached for [pkg] (installed, updated or removed), so a pack is read afresh. */
     fun forget(pkg: String?) {
         if (pkg == null) return
@@ -232,6 +230,8 @@ internal object IconPacks {
         }
     }
 
+    /** Forgets cached packs (a pack was updated, or the choice changed). */
+    @JvmStatic
     fun clearCache() {
         synchronized(this) {
             parsed.clear()

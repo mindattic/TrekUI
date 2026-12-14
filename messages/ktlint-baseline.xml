@@ -4,13 +4,13 @@
         <error line="132" column="121" source="standard:max-line-length" />
     </file>
     <file name="src/main/kotlin/com/mindattic/trekui/messages/BlockedActivity.kt">
-        <error line="70" column="121" source="standard:max-line-length" />
+        <error line="72" column="121" source="standard:max-line-length" />
     </file>
     <file name="src/main/kotlin/com/mindattic/trekui/messages/BubbleView.kt">
         <error line="165" column="121" source="standard:max-line-length" />
     </file>
     <file name="src/main/kotlin/com/mindattic/trekui/messages/Contacts.kt">
-        <error line="44" column="121" source="standard:max-line-length" />
+        <error line="62" column="121" source="standard:max-line-length" />
     </file>
     <file name="src/main/kotlin/com/mindattic/trekui/messages/ConversationListActivity.kt">
         <error line="43" column="30" source="standard:property-wrapping" />
@@ -51,15 +51,15 @@
         <error line="58" column="121" source="standard:max-line-length" />
     </file>
     <file name="src/main/kotlin/com/mindattic/trekui/messages/ThreadActivity.kt">
-        <error line="181" column="121" source="standard:max-line-length" />
-        <error line="233" column="121" source="standard:max-line-length" />
-        <error line="252" column="120" source="standard:max-line-length" />
-        <error line="258" column="121" source="standard:max-line-length" />
-        <error line="263" column="121" source="standard:max-line-length" />
-        <error line="281" column="120" source="standard:max-line-length" />
-        <error line="283" column="121" source="standard:max-line-length" />
-        <error line="464" column="120" source="standard:max-line-length" />
-        <error line="587" column="121" source="standard:max-line-length" />
+        <error line="187" column="121" source="standard:max-line-length" />
+        <error line="239" column="121" source="standard:max-line-length" />
+        <error line="258" column="120" source="standard:max-line-length" />
+        <error line="264" column="121" source="standard:max-line-length" />
+        <error line="269" column="121" source="standard:max-line-length" />
+        <error line="287" column="120" source="standard:max-line-length" />
+        <error line="289" column="121" source="standard:max-line-length" />
+        <error line="509" column="120" source="standard:max-line-length" />
+        <error line="635" column="121" source="standard:max-line-length" />
     </file>
     <file name="src/main/kotlin/com/mindattic/trekui/messages/mms/MmsBuilder.kt">
         <error line="62" column="121" source="standard:max-line-length" />

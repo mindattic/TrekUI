@@ -171,6 +171,7 @@ internal object LayoutSnapshots {
     }
 
     /** Writes one snapshot unless it matches the newest; then rotates. Snapshot thread. True if written. */
+    @Suppress("ReturnCount") // no folder, unchanged, or the write failed
     private fun write(c: Context, doc: JSONObject, reason: String, time: Long): Boolean {
         val d = dir(c)
         if (!d.isDirectory && !d.mkdirs()) return false

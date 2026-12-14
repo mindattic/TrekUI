@@ -19,6 +19,7 @@ internal object Background {
     }
 
     /** Runs [work] in the background. */
+    @Suppress("TooGenericExceptionCaught") // any throw would otherwise take the whole app down
     fun run(work: () -> Unit) {
         IO.execute {
             try {

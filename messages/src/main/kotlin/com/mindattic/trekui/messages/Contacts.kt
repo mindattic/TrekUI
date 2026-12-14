@@ -2,8 +2,8 @@ package com.mindattic.trekui.messages
 
 import android.Manifest
 import android.content.Context
-import android.database.ContentObserver
 import android.content.pm.PackageManager
+import android.database.ContentObserver
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper

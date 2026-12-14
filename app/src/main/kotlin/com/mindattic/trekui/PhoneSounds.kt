@@ -1,5 +1,6 @@
 package com.mindattic.trekui
 
+import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
@@ -177,18 +178,7 @@ internal object PhoneSounds {
         cv.put(MediaStore.Audio.Media.IS_MUSIC, 0)
         cv.put(MediaStore.MediaColumns.IS_PENDING, 1)
         val u = cr.insert(coll, cv) ?: throw IOException("could not create the sound file")
-        try {
-            FileInputStream(wav).use { input ->
-                cr.openOutputStream(u).use { os ->
-                    if (os == null) throw IOException("could not write the sound file")
-                    copy(input, os)
-                }
-            }
-        } catch (e: IOException) {
-            cr.delete(u, null, null) // no half-written pending row left in Ringtones / Notifications / Alarms
-            wav.delete()
-            throw e
-        }
+        writePending(cr, u, wav)
         wav.delete()
         cv.clear()
         cv.put(MediaStore.MediaColumns.IS_PENDING, 0)
@@ -276,6 +266,19 @@ internal object PhoneSounds {
     }
 
     private val COPY_SUFFIX = Regex(" \\(\\d+\\)")
+
+    /** Copies [wav] into the pending MediaStore row [u]; if that fails the row is deleted, not left half-written. */
+    @Throws(IOException::class)
+    private fun writePending(cr: ContentResolver, u: Uri, wav: File) {
+        try {
+            val out = cr.openOutputStream(u) ?: throw IOException("could not write the sound file")
+            out.use { os -> FileInputStream(wav).use { input -> copy(input, os) } }
+        } catch (e: IOException) {
+            cr.delete(u, null, null)
+            wav.delete()
+            throw e
+        }
+    }
 
     @Throws(IOException::class)
     private fun copy(input: InputStream, os: OutputStream) {

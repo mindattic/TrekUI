@@ -49,6 +49,7 @@ internal object MmsSender {
      * Like [send], telling apart a message that was never stored (its [images] are kept, so the caller
      * can give them back) from one stored as FAILED (resendable from the conversation).
      */
+    @Suppress("ReturnCount") // nothing to send, PDU not written, then the send itself
     fun sendResult(c: Context, recipients: List<String>, text: String?, images: List<File>?, subId: Int): Result {
         val body = text ?: ""
         val textBytes = body.toByteArray(Charsets.UTF_8).size
