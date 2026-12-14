@@ -35,7 +35,7 @@ own setup page gives.
 - **Policy:** no app has a policy task; the developer identity is verified.
 - **Testers Community:** 6 Starter credits, enough for all four apps.
 - **Payments:** a 2026-12-10 email warned of "an urgent issue with your payments account". The payments profile
-  showed no error on 2026-12-13 (bank account ending …788). If anything still shows on payments.google.com, fix
+  showed no error on 2026-12-13. If anything still shows on payments.google.com, fix
   it before starting the $0 sales.
 
 ## Tomorrow (2026-12-14)
