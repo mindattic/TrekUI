@@ -42,13 +42,12 @@ jobs:
           PROFILE: ${{ inputs.profile }}
         run: |
           # device = folder prefix on the site, profile = AVD hardware profile.
-          # API 23 and 24 run the 32-bit x86 images with 2 GB: the x86_64 google_apis images of that age never
+          # API 24 (minSdk since 54: Play automatic protection needs 24+) runs the 32-bit x86 image with 2 GB: the x86_64 google_apis images of that age never
           # finished booting on the hosted runners (sys.boot_completed stayed empty until the job limit).
           # The foldable's big unfolded screen on the heavy COLLECTIVE screens took the SwiftShader emulator down
           # (adb offline mid-run, both editions); it renders through ANGLE (swangle_indirect) instead.
           # API 33 dropped off adb the same way (Develop on 2026-11-19, both attempts; release 45), so it does too.
           full='[
-            {"device":"phone","api":23,"profile":"Nexus 5X","orientation":"portrait","arch":"x86","ram":"2048M"},
             {"device":"phone","api":24,"profile":"pixel_xl","orientation":"portrait","arch":"x86","ram":"2048M"},
             {"device":"phone","api":26,"profile":"pixel_2","orientation":"portrait"},
             {"device":"phone","api":29,"profile":"pixel_4","orientation":"portrait"},
