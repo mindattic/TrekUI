@@ -1,16 +1,16 @@
 <#
 .SYNOPSIS
   Runs the instrumented TrekUI scenarios on every AVD of scripts/avd/matrix.csv and collects
-  screenshots, videos and reports into the root assets/ folder.
+  screenshots, videos and reports into assets/devices/.
 
 .DESCRIPTION
   1. Builds the develop debug APK and its androidTest APK (skip with -SkipBuild) and copies both to
      build/trekui-capture/ so other builds cannot swap them mid-run.
   2. Runs scripts/capture/run-one.ps1 for each matrix row as a background job, at most -Parallel
      emulators at a time (each on its own console port), each headless and cold-booted with wiped data.
-  3. Each run writes assets/<device>-api<N>[-<orientation>]/ (media/, logs/, junit.xml, result.json),
+  3. Each run writes assets/devices/<device>-api<N>[-<orientation>]/ (media/, logs/, junit.xml, result.json),
      then the emulator is killed and its user data deleted.
-  4. scripts/capture/build-index.ps1 merges all result.json files into assets/index.json.
+  4. scripts/capture/build-index.ps1 merges all result.json files into assets/devices/index.json.
 
   Create the AVDs first with scripts/avd/create-avds.ps1.
 
@@ -39,7 +39,7 @@ $repo = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 . (Join-Path $repo 'scripts/avd/avd-common.ps1')
 Initialize-Java
 if (-not $Matrix) { $Matrix = Join-Path $repo 'scripts/avd/matrix.csv' }
-if (-not $AssetsDir) { $AssetsDir = Join-Path $repo 'assets' }
+if (-not $AssetsDir) { $AssetsDir = Join-Path $repo 'assets/devices' }
 $env:ANDROID_SDK_ROOT = $SdkRoot
 
 # ---- build ---------------------------------------------------------------------------------------

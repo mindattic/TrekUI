@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fills the Play listing screenshot folders from emulator captures.
 
-    python scripts/release/fill-play-screenshots.py --captures assets
+    python scripts/release/fill-play-screenshots.py --captures assets/devices
     python scripts/release/fill-play-screenshots.py --captures _capture   # CI: capture-<device>-api<N>/ folders
 
 Picks up to 8 screenshots per form factor from the newest API level available:
@@ -100,7 +100,7 @@ def fit_for_play(img):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--captures", default=os.path.join(ROOT, "assets"))
+    ap.add_argument("--captures", default=os.path.join(ROOT, "assets", "devices"))
     ap.add_argument("--metadata", default=os.path.join(ROOT, "fastlane", "metadata", "launcher", "android", "en-US"))
     a = ap.parse_args()
 
