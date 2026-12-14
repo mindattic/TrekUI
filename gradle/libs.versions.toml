@@ -1,6 +1,6 @@
 # Central dependency catalog. Bump versions here only.
 [versions]
-agp = "9.5.1"
+agp = "9.5.3"
 junit = "4.13.2"
 robolectric = "4.18"
 truth = "1.4.5"
