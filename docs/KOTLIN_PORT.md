@@ -32,7 +32,7 @@ release, starting with 45, which ships over the Java edition).
 
 - Every feature of the final TrekUI.Java release works the same or better: the five starship interfaces
   (COMMAND, IMPERIAL, COLLECTIVE, CLASSIC CONSOLE, NEXT CONSOLE) with their sub-themes, and the three companions. Nothing is dropped silently.
-- **Every phone from 2016 onward**, every resolution and aspect ratio: `minSdk 23` (TUK-T14; was 26), latest `targetSdk`,
+- **Every phone from 2016 onward**, every resolution and aspect ratio: `minSdk 24` (TUK-T14 lowered it from 26 to 23; TU-T14 raised it to 24 in release 54, because Google Play's automatic protection refuses a bundle whose minSdk is below 24), latest `targetSdk`,
   phones, tall phones, foldables (inner and outer), tablets in both orientations, large font and display size.
 - **The same level of testing or higher**: every Java unit test has a Kotlin equivalent; the instrumented
   scenarios (`app/src/androidTest`) keep passing; the CI emulator matrix (11 on `main`) and the local device matrix (27 rows)

@@ -56,9 +56,9 @@ The supporting classes are:
 - **`LayoutAudit`:** checks that nothing is clipped or hidden under a system bar or display cutout.
 - **`Interface`:** enumerates the five interfaces.
 
-Cucumber is not used on purpose. Plain JUnit 4 keeps the toolchain small and runs on every API level from 23 up.
+Cucumber is not used on purpose. Plain JUnit 4 keeps the toolchain small and runs on every API level from 24 (minSdk) up.
 
-**Android 6.0–7.1.** The harness adapts to the old platforms: `HomeScenarios` makes TrekUI the home app by pressing its radio button in Settings › Home (on the old versions its title block swallows the tap), it has no shell home-app fallback below 7.0 (API 23 has no `cmd` binary), and `MediaCapture` skips `screenrecord` below 8.0 (a recording that cannot start kills the whole instrumentation there), so those devices produce screenshots only.
+**Android 7.0–7.1.** The harness adapts to the old platforms: `HomeScenarios` makes TrekUI the home app by pressing its radio button in Settings › Home (on the old versions its title block swallows the tap), and `MediaCapture` skips `screenrecord` below 8.0 (a recording that cannot start kills the whole instrumentation there), so those devices produce screenshots only.
 
 To add a scenario, write it in the right `.feature` file, then add a method with the scenario's name to the matching `*Scenarios` class in `app/src/androidTest/kotlin/com/mindattic/trekui/` and call `Gherkin` for each step. The scenarios reach into the launcher through `AppHooks`, which uses reflection; keep the members it names (`MainActivity.openConfig`, `requestDefaultHome`, `Skin.faction`, `AppRepo.get`, …) static and un-renamed, or update `AppHooks` with them.
 
@@ -104,9 +104,9 @@ The local runner boots each emulator with `-gpu auto` (the host GPU when there i
 `.github/workflows/emulator.yml` runs a matrix on GitHub's Ubuntu runners with KVM. It has two profiles:
 
 - **quick** (PRs): three devices (phone API 26, phone API 36, tablet API 36).
-- **full** (`main` and releases): 11 devices, phones on API 23, 24, 26, 29, 31, 33, 35 and 36, plus a landscape phone, a tablet and a foldable on API 36.
+- **full** (`main` and releases): 10 devices, phones on API 24, 26, 29, 31, 33, 35 and 36, plus a landscape phone, a tablet and a foldable on API 36.
 
-The Android 6.0 and 7.0 phones (API 23, 24) run on the 32-bit x86 images with 2 GB of RAM, because the x86_64 images of that age never finish booting on hosted runners. The snapshot-creation step is limited to 20 minutes, and the guests run offline (no scenario needs the network). The foldable renders through ANGLE (`-gpu swangle_indirect`), because its large unfolded screen took the emulator down under SwiftShader; every other device uses `swiftshader_indirect`.
+The Android 7.0 phone (API 24, the minSdk) runs on the 32-bit x86 image with 2 GB of RAM, because the x86_64 images of that age never finish booting on hosted runners. The snapshot-creation step is limited to 20 minutes, and the guests run offline (no scenario needs the network). The foldable renders through ANGLE (`-gpu swangle_indirect`), because its large unfolded screen took the emulator down under SwiftShader; every other device uses `swiftshader_indirect`.
 
 For each device, `.github/scripts/emulator-run.sh` records the screen, runs `connectedDevelopDebugAndroidTest`, pulls the screenshots, stitches the video and writes `meta.json` with the JUnit results. Each device's media is uploaded as the artifact `capture-<device>-api<N>`.
 
@@ -120,7 +120,7 @@ To do it by hand:
 2. Run `adb connect 127.0.0.1:<port>`.
 3. Run `./gradlew installDevelopDebug`.
 
-Use a Pie 64-bit or Android 11 instance; Nougat instances work too (minSdk is 23).
+Use a Pie 64-bit or Android 11 instance; Nougat instances work too (minSdk is 24, Android 7.0).
 
 ## Where test media goes
 

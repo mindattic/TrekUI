@@ -2,20 +2,16 @@
 
 ## Which phones
 
-TrekUI works on **every phone from 2016 onward**. Those phones shipped Android 6.0–7.1 or newer. `minSdk` is 23 (Android 6.0), the lowest AndroidX supports (TUK-T14 lowered it from 26). Don't raise it without a strong reason. APIs newer than 23 are always guarded with `Build.VERSION.SDK_INT` checks (or `@RequiresApi` helpers) with a fallback for older versions; release lint (`NewApi`, `InlinedApi`) must stay at zero errors. Android 6.0–7.1 show the PNG launcher icons in `res/mipmap-<density>/` (made by `scripts/release/make-legacy-icons.py`); 8.0+ show the adaptive icon. The emulator matrix (`scripts/capture/run-matrix.ps1`) covers phones, a tablet and a foldable, from the oldest supported API to the newest.
+TrekUI works on **Android 7.0 (API 24) and newer**. `minSdk` is **24**, because Google Play's automatic protection refuses a bundle whose minSdk is below 24: it rejected release 53's bundle at minSdk 23 (TU-T14 raised it in release 54; TUK-T14 had lowered it from 26 to 23, the lowest AndroidX supports). Don't go below 24 again, and don't raise it without a strong reason. APIs newer than 24 are always guarded with `Build.VERSION.SDK_INT` checks (or `@RequiresApi` helpers) with a fallback for older versions; release lint (`NewApi`, `InlinedApi`) must stay at zero errors. Android 7.0–7.1 show the PNG launcher icons in `res/mipmap-<density>/` (made by `scripts/release/make-legacy-icons.py`); 8.0+ show the adaptive icon. The emulator matrix (`scripts/capture/run-matrix.ps1`) covers phones, a tablet and a foldable, from the oldest supported API to the newest.
 
 ### Features that need a newer Android
 
-Everything works on 6.0 and 7.x; these few things are reduced there because the platform has no equivalent:
+Everything works on 7.x; these few things are reduced there because the platform has no equivalent:
 
 | Feature | Needs | On older versions |
 |---|---|---|
 | Adaptive launcher icon | 8.0 (API 26) | The PNG icons in `res/mipmap-<density>/`. |
-| Quick Settings tiles (CLOAK, RED ALERT) | 7.0 (API 24) | Not offered on 6.0; the same functions stay on the console. |
-| App shortcuts in the drawer's long-press menu | 7.1 (API 25) | Not shown on 6.0 / 7.0 (apps had none then). |
-| Separate home and lock wallpapers | 7.0 (API 24) | 6.0 has one wallpaper; APPLY sets it without asking where. |
-| Inline reply in a Messages notification | 7.0 (API 24) | On 6.0 REPLY opens the conversation; the notification is an inbox list instead of a conversation. |
-| System block list (shared with the dialer) | 7.0 (API 24) | On 6.0 Messages keeps blocked numbers in its own list (as it does prefix rules). |
+| App shortcuts in the drawer's long-press menu | 7.1 (API 25) | Not shown on 7.0 (apps had none then). |
 | Notification channels | 8.0 (API 26) | Priority and default sound/vibration stand in for the channel importance. |
 | Variable font weights (Antonio) | 8.0 (API 26) | The font's regular weight, synthetically bolded for heavy text. |
 | Widget orphan clean-up | 8.0 (API 26) | Skipped: an abandoned widget id stays allocated, unused. |
@@ -46,7 +42,7 @@ On top of the weekly watch, a Windows scheduled task, **TrekUI quarterly upgrade
 
 An edition whose repository is archived on GitHub is skipped, so TrekUI.Java gets no more upgrade tickets once it is archived after release 45, even while its folder stays on disk.
 
-minSdk is never changed by the job: it stays at 23.
+minSdk is never changed by the job: it stays at 24, the lowest Google Play accepts.
 
 ```powershell
 scripts/maintenance/register-quarterly-task.ps1            # register once per machine, from TrekUI

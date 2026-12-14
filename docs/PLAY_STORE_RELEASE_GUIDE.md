@@ -65,6 +65,10 @@ do it.
 - **Target API level:** new apps and updates must target an Android version no more than about a year old.
   Google raises the minimum every August. The current number is on the
   [target API page](https://developer.android.com/google/play/requirements/target-sdk).
+- **Minimum API level: `minSdk` 24 (Android 7.0) or higher.** Play's automatic protection refuses a bundle
+  whose `minSdk` is below 24, and the upload fails. TrekUI learned this when release 53 (minSdk 23) was
+  rejected; release 54 raised it to 24 (TU-T14). Set `minSdk` to at least 24 before the first upload, and
+  guard anything newer with `Build.VERSION.SDK_INT` checks.
 - **Version code** (`versionCode`) must go up with every upload, on every track. TrekUI uses one number for
   both versionCode and versionName (48, 49, ...), the same for all its apps.
 - **App Bundle:** Play takes `.aab` files, not APKs: `./gradlew bundleProductionRelease`.
@@ -232,13 +236,45 @@ Some permissions need a declaration form, and sometimes a **video** showing the 
 | Permission | When it is allowed | Declaration |
 |---|---|---|
 | SMS and call log (`READ_SMS`, `SEND_SMS`, `READ_CALL_LOG`, ...) | Only for the default SMS, phone or assistant handler, or a few listed exceptions | Form plus video. TrekUI Messages declares "Default SMS handler". TrekUI's launcher only reads the call log in develop builds. |
-| Accessibility service | For accessibility tools, or a clear, disclosed feature | Form, sometimes video. Describe exactly what the service does and that it reads nothing it doesn't need. |
+| Accessibility service (`BIND_ACCESSIBILITY_SERVICE`) | For accessibility tools, or a clear, disclosed feature | Form plus a **prominent-disclosure video** (required: the form will not save without the link). Describe exactly what the service does and that it reads nothing it doesn't need. See [below](#the-accessibility-disclosure-video). |
 | `QUERY_ALL_PACKAGES` | Launchers, device search and similar | Declare the use case. |
 | Background location | Only for core features that need it | Form plus video. Avoid if possible. |
 | All files access, exact alarms, foreground service types | Specific uses only | Each has its own form. |
 
 Make the in-app explanation match the declaration word for word, and ask for each permission only when the
 feature is first used.
+
+**Errors when you create the release.** A release that adds a permission needing a declaration stops at
+Next with "This release includes permissions that haven't been declared." Each error links to the form to
+fill in.
+
+### The accessibility disclosure video
+
+Any app whose manifest has an `AccessibilityService` (`BIND_ACCESSIBILITY_SERVICE`) and is not an
+accessibility tool must fill in **App content > Accessibility services**. That form needs a link to a video
+showing the prominent disclosure. Save stays greyed out until a link is entered, and the release cannot go
+ahead until the form is saved. TrekUI Launcher's release 54 was held for this (TU-T16).
+
+**What the video must show:**
+1. The in-app disclosure: what the service does and what it does not do (TrekUI: it only locks the screen
+   from a tile, element or gesture assigned to LOCK SCREEN, and reads no screen content).
+2. The user agreeing to it.
+3. The user turning the service on in Android's Accessibility settings, including Android's own "full
+   control" dialog.
+4. Ideally, the feature in use (TrekUI: LOCK SCREEN assigned to a gesture, which locks the screen).
+
+**How:**
+- Keep it **under 3 minutes**. Upload it to YouTube as **unlisted** (public also works), not made for kids,
+  with no ads or age restriction.
+- Record it from the **production** build, so it shows the version under review.
+- TrekUI records it on the Pixel 7 emulator with `scripts/capture/a11y-disclosure-video.ps1`, which drives
+  the whole flow by on-screen text. Its header has the recording commands.
+  - Use the emulator's own recorder, `adb emu screenrecord start|stop`. `adb shell screenrecord` produces
+    an empty file once the screen locks or sleeps.
+  - Convert the `.webm` to MP4 with ffmpeg before uploading.
+- On the form: tick **App functionality**, answer what the app's data-safety sheet says about sensitive
+  data (TrekUI: No), paste the video link, tick the video acknowledgement and save. Then run the release
+  check again.
 
 ## 11. Large screens and foldables
 
@@ -352,7 +388,7 @@ After the first manual upload, everything can come from CI:
 - [ ] Free or paid decided (paid if you might ever charge up front)
 - [ ] Upload key created and backed up twice
 - [ ] Privacy policy published at a public URL
-- [ ] Target API current; release build signed, minified, mapping kept
+- [ ] Target API current and `minSdk` at least 24; release build signed, minified, mapping kept
 
 **Store listing**
 - [ ] Name (≤30), short (≤80), full (≤4000) in `fastlane/metadata`; credits included
