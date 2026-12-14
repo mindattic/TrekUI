@@ -194,15 +194,16 @@ After the 14 days, Dashboard > **Apply for production** asks about 10 questions 
 | Chromebook, TV, Wear, Auto | Only if you ship for them | See Play Console | |
 | Promo video | Optional | YouTube URL | No ads or age restriction on the video. |
 
-**Making screenshots:**
+**Making screenshots:** the step-by-step method, with the pitfalls that spoiled the first release 52 runs, is
+in [Taking Play Store screenshots on emulators](STORE_SCREENSHOTS_GUIDE.md).
 - Capture them from real builds on emulators, never mock-ups that differ from the app.
 - Use the production build, so no "Dev" labels or debug banners appear.
 - Use demo mode for a clean status bar: 10:47, full battery, full signal.
 - Use invented demo data, never real people's messages or numbers.
 - TrekUI's scripts:
   - `scripts/capture/store-shots.ps1` boots each emulator, seeds demo data and opens each screen by intent.
-  - `scripts/release/fill-store-shots.py` pads the captures to Play's ratios and files them under
-    `fastlane/metadata/<app>/android/en-US/images/`.
+  - `scripts/release/build-store-assets.py --fastlane` pads the captures to Play's ratios and files them
+    under `fastlane/metadata/<app>/android/en-US/images/`.
 - Check every image before uploading. Look for:
   - features that no longer exist;
   - old version numbers;
