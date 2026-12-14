@@ -276,6 +276,24 @@ ahead until the form is saved. TrekUI Launcher's release 54 was held for this (T
   data (TrekUI: No), paste the video link, tick the video acknowledgement and save. Then run the release
   check again.
 
+### The SMS permissions video (TrekUI Messages)
+
+TrekUI Messages declares **Default SMS handler** on **App content > Permissions declaration (SMS and Call
+Log)**. The video is optional on that form, but it makes approval more likely. TU-T18 made one for v54,
+`assets/video/trekui-messages-sms-disclosure-v54.mp4` (1:39, git-ignored like the other videos).
+
+**What it shows:** Messages opening while it is not the default SMS app, with Android's own prompts
+(contacts, notifications, phone, SMS) and the in-app notice "TrekUI Messages is not your default SMS app...";
+SET DEFAULT and Android's "Set TrekUI Messages as your default SMS app?" dialog; then what the access is
+for: a text arrives (notification and conversation list), the conversation opens and a reply is sent and
+delivered.
+
+**How:** `scripts/capture/sms-disclosure-video.ps1` on the Pixel 7 emulator, recorded with
+`adb emu screenrecord` (its header has the commands). Run it with `-Reset` before starting the recorder: that
+makes Google Messages the default again, clears TrekUI Messages and empties the SMS store (as root, which the
+Google APIs emulator images allow). The incoming text is the emulator's own `adb emu sms send`. Upload to
+YouTube as unlisted, like the accessibility video.
+
 ## 11. Large screens and foldables
 
 Google grades apps against its [adaptive app quality guidelines](https://developer.android.com/docs/quality-guidelines/large-screen-app-quality).
