@@ -1,7 +1,15 @@
 # Play launch status
 
-Where the four TrekUI apps stand on Google Play, and what to do next. **As of 2026-12-13** (TU-T19). Update the
-date and the table as things change. The how-to for each step is in [PLAY_STORE.md](PLAY_STORE.md),
+Where the four TrekUI apps stand on Google Play, and what to do next. **As of 2026-12-14** (TU-T19, TU-T20).
+Update the date and the table as things change.
+
+**Update 2026-12-14:** all four apps (Messages included: it was approved on 2026-12-13) are live on their closed
+tracks and submitted to Testers Community ("Private Testing · Day 0/16", 2 credits left). Each has a
+"Testers Community 54" sale at 0.00 in all 174 countries, **Dec 15 - Dec 28**: Play allows a sale to start
+tomorrow at the earliest, run at most 14 days, and the next one only 30 days after it ends. The price goes back
+to US$0.99 by itself when it ends. The Contacts declarations for Launcher and Messages were sent for review.
+Testers opt in now (free, starts Google's 14-day clock once 12 are in) and install free from Dec 15; around
+**Dec 28**, Apply for production. The sections below record the plan as it stood on 2026-12-13. The how-to for each step is in [PLAY_STORE.md](PLAY_STORE.md),
 [PLAY_STORE_RELEASE_GUIDE.md](PLAY_STORE_RELEASE_GUIDE.md), [PLAY_CONSOLE_PROMPT.md](PLAY_CONSOLE_PROMPT.md) and
 [MONETIZATION.md](MONETIZATION.md).
 
@@ -70,10 +78,10 @@ own setup page gives.
 
 | App | Testers Community submitted | $0 sale (start - end) | 14 days end | Applied for production | Production access |
 |---|---|---|---|---|---|
-| Launcher | | | | | |
-| Keyboard | | | | | |
-| Lock Screen | | | | | |
-| Messages | | | | | |
+| Launcher | 2026-12-14 | Dec 15 - Dec 28 | ~Dec 28 | | |
+| Keyboard | 2026-12-14 | Dec 15 - Dec 28 | ~Dec 28 | | |
+| Lock Screen | 2026-12-14 | Dec 15 - Dec 28 | ~Dec 28 | | |
+| Messages | 2026-12-14 | Dec 15 - Dec 28 | ~Dec 28 | | |
 
 ## Timeline to production
 
