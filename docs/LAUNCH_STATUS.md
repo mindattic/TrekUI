@@ -32,16 +32,48 @@ own setup page gives.
 
 ## Tomorrow (2026-12-14)
 
-1. **Submit Launcher, Keyboard and Lock Screen in Testers Community.** Each needs:
-   - its opt-in link: the closed track's **Testers** tab → **Join on the web** → **Copy link**;
-   - its Play link: `https://play.google.com/store/apps/details?id=com.mindattic.trekui.launcher`
-     (`.keyboard`, `.lockscreen`).
-2. **Ask Testers Community whether they handle paid apps.** Closed-test testers have to buy a paid app. The plan
-   is a **$0 sale** (Monetize › App pricing › **Sales** › **Create sale**; see
-   [MONETIZATION.md](MONETIZATION.md)). Start each app's sale when you submit it: a sale lasts at most 7 days
-   and has to cover every tester's install.
+1. **Ask Testers Community whether their testers can handle a paid app.** Closed-test testers normally have to
+   buy it, which is why the plan uses a **$0 sale** (see [MONETIZATION.md](MONETIZATION.md)).
+2. **For each of Launcher, Keyboard and Lock Screen:**
+   1. Play Console: **Test and release → Testing → Closed testing → Closed testing - Alpha → Testers**. Copy the
+      **Join on the web** link.
+   2. Testers Community: **Submit App** with the app name, the package (`com.mindattic.trekui.launcher`,
+      `.keyboard` or `.lockscreen`), the join link and
+      `https://play.google.com/store/apps/details?id=<package>`. This uses 1 of the 6 credits.
+   3. Play Console: **Monetize with Play → Products → App pricing → Sales → Create sale**. Name it
+      "Testers Community 54", price 0, all countries, starting now, for the longest duration allowed (at most
+      7 days). **Never use "Make your app free"**: a paid app made free can't be made paid again.
+   4. Write down the date the test starts in [Test log](#test-log) below.
 3. **Wait to submit Messages until Google approves it.** SMS declarations often take longer than other reviews.
    Each app's 14 days start separately, so Messages simply runs later.
+
+## Over the next few days
+
+- Watch for Google's email approving **TrekUI Messages**. When it arrives:
+  - send its saved Contacts declaration (**Publishing overview → Send for review**);
+  - submit Messages to Testers Community, with its own $0 sale, as in step 2 above.
+- Optional: enrol in the **15% service fee** (Payments profile → **Manage account group**).
+
+## During the 14 days
+
+- Leave the testers group and the testers opted in, and don't remove anything from the tracks.
+- If a sale ends before every tester has installed, create another one.
+
+## Around 2026-12-28 (Messages later)
+
+- On each app's **Dashboard**, click **Apply for production**. Testers Community gives draft answers for that
+  form.
+- Once access is granted, release to production. Google's reviews then decide whether Jan 1 holds: treat it as
+  the best case, not a promise.
+
+## Test log
+
+| App | Testers Community submitted | $0 sale (start - end) | 14 days end | Applied for production | Production access |
+|---|---|---|---|---|---|
+| Launcher | | | | | |
+| Keyboard | | | | | |
+| Lock Screen | | | | | |
+| Messages | | | | | |
 
 ## Timeline to production
 
