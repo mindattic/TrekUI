@@ -1,0 +1,2 @@
+• Now requires Android 7.0 or newer
+• Reliability and stability improvements

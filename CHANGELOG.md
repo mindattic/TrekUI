@@ -2,6 +2,12 @@
 
 This file records the notable changes to TrekUI Launcher. From 6 on, versions are whole numbers (6, 7, 8, ...); `versionCode` is a separate integer that rises every release. Both live in `version.properties`. Versions before 6.2 were earlier private builds; their entries below are summaries.
 
+## 54 (versionCode 54, 2026-12-13)
+
+- minSdk 23 -> 24 for all four apps: Google Play's automatic protection refuses a bundle whose minimum SDK is below 24 (TU-T14)
+- dist/53: the signed release 53 APKs and AABs for all four apps, from the v53 GitHub release (checksums verified, upload key 3B:02:BB:81...), for the manual Play Console upload (TU-T13)
+- Play screenshots for all four apps on phone, foldable, 7-inch and 10-inch, 8 per set, from the production release 52 APKs; store-shots.ps1 bug fixes and -Attach/-Only for testing one section on a running emulator (TU-T11)
+
 ## 53 (versionCode 53, 2026-12-13)
 
 - Develop CI green again: the TU-T10 fixes shifted lines under the line-anchored ktlint baselines and added a few ktlint/detekt findings, so the build stopped before the unit tests ran (TU-T12)
