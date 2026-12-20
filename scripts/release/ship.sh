@@ -78,6 +78,15 @@ if [ "$DISPATCH" = 1 ] && [ "$DRY" = 0 ]; then
   command -v gh >/dev/null || fail "The GitHub CLI (gh) is needed to start the release workflow."
   gh auth status >/dev/null 2>&1 || fail "gh is not signed in (gh auth login)."
 fi
+# A Play upload without the service-account key fails only at the end of the run, after the tag is pushed
+# (release 52), so check for the key first. Skipped when the secret list can't be read.
+if [ "$PLAY" = "true" ] && [ "$DISPATCH" = 1 ] && command -v gh >/dev/null; then
+  SLUG="$(git remote get-url "$REMOTE" 2>/dev/null | sed -E 's#^.*github\.com[:/]##; s#\.git$##')"
+  if [ -n "$SLUG" ] && SECRETS="$(gh secret list -R "$SLUG" 2>/dev/null)"; then
+    printf '%s\n' "$SECRETS" | grep -qE '^PLAY_SERVICE_ACCOUNT_JSON([[:space:]]|$)' \
+      || fail "Secret PLAY_SERVICE_ACCOUNT_JSON is missing on $SLUG, so the Play upload would fail: ship with --no-play (upload dist/<version> by hand) or add the key (docs/RELEASE.md)."
+  fi
+fi
 
 # --- 1. version ------------------------------------------------------------------------------------------
 prop() { grep "^$1=" version.properties | cut -d= -f2 | tr -d '\r'; }

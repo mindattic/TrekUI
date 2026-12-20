@@ -78,6 +78,18 @@ if (-not $NoDispatch -and -not $DryRun) {
   Invoke-Quiet { gh auth status } | Out-Null
   if ($LASTEXITCODE -ne 0) { throw 'gh is not signed in (gh auth login).' }
 }
+# A Play upload without the service-account key fails only at the end of the run, after the tag is pushed
+# (release 52), so check for the key first. Skipped when the secret list can't be read.
+if (-not $NoPlay -and -not $NoDispatch -and (Get-Command gh -ErrorAction SilentlyContinue)) {
+  $url = Invoke-Quiet { git remote get-url $Remote }
+  $slug = if ($url) { ($url -replace '^.*github\.com[:/]', '') -replace '\.git$', '' } else { '' }
+  if ($slug) {
+    $secrets = Invoke-Quiet { gh secret list -R $slug }
+    if ($LASTEXITCODE -eq 0 -and -not ($secrets | Where-Object { $_ -match '^PLAY_SERVICE_ACCOUNT_JSON(\s|$)' })) {
+      Stop-Ship "Secret PLAY_SERVICE_ACCOUNT_JSON is missing on $slug, so the Play upload would fail: ship with -NoPlay (upload dist\<version> by hand) or add the key (docs/RELEASE.md)."
+    }
+  }
+}
 
 # --- 1. version ----------------------------------------------------------------------------------------
 $props = [System.IO.File]::ReadAllLines((Join-Path $Root 'version.properties'))
